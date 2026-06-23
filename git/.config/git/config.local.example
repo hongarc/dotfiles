@@ -1,0 +1,19 @@
+# Personal / machine-specific git config.
+#
+# This .example file IS tracked. The real file (config.local) is NOT — it holds
+# your identity and local paths. To set up:
+#   cp ~/.config/git/config.local.example ~/.config/git/config.local
+#   $EDITOR ~/.config/git/config.local
+#
+# The shared config (./config) pulls this in via [include].
+
+[user]
+	name = Your Name
+	email = you@example.com
+	# SSH key used for commit signing.
+	# (gpg.format=ssh and commit.gpgsign=true are set in the shared config.)
+	signingkey = ~/.ssh/id_ed25519
+
+# Machine-local aliases that point at locally-built binaries, e.g.:
+# [alias]
+#	vanity = !/absolute/path/to/git-vanity

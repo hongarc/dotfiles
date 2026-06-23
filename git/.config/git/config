@@ -1,0 +1,57 @@
+# Shared git configuration — tracked in dotfiles, safe to push (no personal data).
+#
+# Personal identity + machine-specific paths live in config.local, which is
+# git-ignored and NOT tracked. On a fresh machine:
+#   cp ~/.config/git/config.local.example ~/.config/git/config.local
+#   $EDITOR ~/.config/git/config.local      # fill in name / email / signing key
+[include]
+	path = ~/.config/git/config.local
+
+[init]
+	defaultBranch = main
+
+[pull]
+	ff = only
+
+[merge]
+	conflictstyle = zdiff3
+
+# delta = everyday pager. hunk (below) is opt-in for review sessions.
+[core]
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	line-numbers = true
+
+# Commit signing via SSH (the key itself is set in config.local).
+[gpg]
+	format = ssh
+
+[commit]
+	gpgsign = true
+
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+
+# Use the gh CLI as the credential helper for GitHub.
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+# --- hunk: review-first terminal diff viewer (opt-in; delta stays the default pager) ---
+#   git hdiff           review working-tree changes in hunk
+#   git hshow [ref]     review a commit in hunk
+[alias]
+	hdiff = "-c core.pager=\"hunk pager\" diff"
+	hshow = "-c core.pager=\"hunk pager\" show"
