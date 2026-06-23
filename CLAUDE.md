@@ -33,6 +33,8 @@ dotfiles/
 ├── zsh/          # Shell: .zshrc, .zsh_plugins.txt, starship.toml
 ├── tmux/         # Tmux config with Catppuccin theme
 ├── neovim/       # LazyVim-based Neovim config
+├── git/          # Shared git config; identity split into untracked config.local
+├── hunk/         # hunk diff viewer config (Catppuccin frappe, split view)
 ├── lazygit/      # LazyGit TUI config
 ├── yazi/         # Yazi file manager config
 └── yabai/        # Yabai window manager + skhd hotkeys (macOS)
