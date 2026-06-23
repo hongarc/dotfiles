@@ -1,0 +1,28 @@
+# Hunk — review-first terminal diff viewer (https://github.com/modem-dev/hunk)
+#
+# hunk ships no Catppuccin Frappé theme, so we define a custom theme that
+# inherits catppuccin-mocha and overrides colours with the Frappé palette,
+# matching the rest of this setup (tmux / nvim / starship / btop = frappe).
+
+theme = "custom"          # activates [custom_theme] below
+mode = "split"            # side-by-side split view
+vcs = "git"
+watch = false
+line_numbers = true
+wrap_lines = false
+agent_notes = true        # show agent rationale — handy for reviewing Claude's edits
+transparent_background = false
+
+[custom_theme]
+base = "catppuccin-mocha"
+label = "Catppuccin Frappé"
+accent = "#8caaee"        # blue
+panel = "#292c3c"         # mantle
+noteBorder = "#ca9ee6"    # mauve
+
+[custom_theme.syntax]
+keyword = "#ca9ee6"       # mauve
+string = "#a6d189"        # green
+comment = "#838ba7"       # overlay1
+operator = "#99d1db"      # sky
+variable = "#c6d0f5"      # text

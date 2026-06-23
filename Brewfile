@@ -20,6 +20,8 @@ brew "jq"
 brew "git-delta"
 brew "gh"
 brew "lazygit"
+tap "modem-dev/tap"
+brew "modem-dev/tap/hunk"   # review-first terminal diff viewer
 
 # --- Terminal multiplexer ---
 brew "tmux"
