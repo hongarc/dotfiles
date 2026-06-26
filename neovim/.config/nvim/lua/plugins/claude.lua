@@ -2,6 +2,17 @@ return {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
   opts = {
+    -- Nvim runs under tmux, so Claude sees $TMUX and wraps clipboard OSC 52 in
+    -- tmux passthrough (\ePtmux;…). But its real parent is this nvim :terminal,
+    -- which doesn't speak that wrapper — so the payload leaks as literal
+    -- `52;c;<base64>` text instead of copying. Blank out $TMUX/$TMUX_PANE for
+    -- the Claude process so it emits PLAIN OSC 52, which the TermRequest handler
+    -- in config/autocmds.lua decodes into the system clipboard.
+    env = {
+      TMUX = "",
+      TMUX_PANE = "",
+    },
+
     -- Float Claude in a near-fullscreen popup so it feels like its own app.
     terminal = {
       ---@module "snacks"
