@@ -2,8 +2,8 @@
 #
 # Claude Code status line. Reads the status JSON on stdin and prints one line:
 #
-#   <model> │ <branch> +staged !mod ?untracked ⇡ahead │ <ctx>% (used/total) │
-#   <cache> │ <cost> │ +lines -lines │ <5h>% (reset) │ <week>% (reset)
+#   <model> (name tinted by effort) │ <ctx>% (used/total) │ <cache> │ <cost> │
+#   +lines -lines │ <5h>% (reset) │ <week>% (reset) │ <branch> +staged !mod ?untracked ⇡ahead
 #
 # Colors are Catppuccin frappe to match starship + tmux. Visual hierarchy:
 #   colored = act on it (usage %, git flags, line churn) · dim = context detail.
@@ -16,7 +16,7 @@ input=$(cat)
 # Honor the NO_COLOR convention (https://no-color.org): render plain text.
 
 if [[ -n ${NO_COLOR:-} ]]; then
-  RESET='' GREEN='' YELLOW='' RED='' BLUE='' DIM='' MAUVE='' SKY='' PEACH='' GITB=''
+  RESET='' GREEN='' YELLOW='' RED='' BLUE='' DIM='' MAUVE='' LAVENDER='' SKY='' PEACH='' GITB=''
   SEP=" │ "
 else
   RESET=$'\033[0m'
@@ -25,7 +25,8 @@ else
   YELLOW=$'\033[38;2;229;200;144m' # #e5c890
   RED=$'\033[38;2;231;130;132m'    # #e78284
   # fixed accents — for identity/info that is never "urgent"
-  MAUVE=$'\033[38;2;202;158;230m'  # #ca9ee6  model
+  LAVENDER=$'\033[38;2;186;187;241m' # #babbf1 model (distinct from every effort color)
+  MAUVE=$'\033[38;2;202;158;230m'  # #ca9ee6  effort xhigh
   SKY=$'\033[38;2;153;209;219m'    # #99d1db  cache
   PEACH=$'\033[38;2;239;159;118m'  # #ef9f76  cost
   BLUE=$'\033[38;2;140;170;238m'   # #8caaee  git ahead/behind
@@ -42,7 +43,6 @@ ICON_CACHE=$'\xef\x87\x80'  # U+F1C0 nf-fa-database
 ICON_COST=$'\xef\x85\x95'   # U+F155 nf-fa-dollar-sign
 ICON_LINES=$'\xf3\xb0\xa6\x93' # U+F0993 nf-md-plus-minus-variant (± diff churn)
 ICON_FIVE=$'\xef\x83\xa7'   # U+F0E7 nf-fa-bolt
-ICON_WEEK=$'\xf3\xb0\xba\x95' # U+F0E95 nf-md-calendar-sync (weekly reset)
 
 # Context fill gauge: a pie that fills as usage rises (nf-md circle-slice,
 # empty -> full). Conveys "how full" at a glance better than a static icon.
@@ -58,10 +58,27 @@ CTX_GAUGE=(
   $'\xf3\xb0\xaa\xa5'  # U+F0AA5 circle_slice_8 (full)
 )
 
+# Weekly fill gauge: a speedometer/gauge (Nerd Font md-gauge) — a bordered dial
+# that fills empty->full. A "gauge" is literally a usage meter, so it reads
+# sensibly for a rate limit, and its shape is distinct from the context pie and
+# the 5h bolt. Only 4 source glyphs, so it steps coarsely (the % number is
+# exact anyway); repeated across the 9 fill levels.
+GAU_GAUGE=(
+  $'\xf3\xb0\xa1\xb3'  # U+F0873 gauge-empty
+  $'\xf3\xb0\xa1\xb3'  # U+F0873 gauge-empty
+  $'\xf3\xb0\xa1\xb3'  # U+F0873 gauge-empty
+  $'\xf3\xb0\xa1\xb5'  # U+F0875 gauge-low
+  $'\xf3\xb0\xa1\xb5'  # U+F0875 gauge-low
+  $'\xf3\xb0\x8a\x9a'  # U+F029A gauge (mid)
+  $'\xf3\xb0\x8a\x9a'  # U+F029A gauge (mid)
+  $'\xf3\xb0\xa1\xb4'  # U+F0874 gauge-full
+  $'\xf3\xb0\xa1\xb4'  # U+F0874 gauge-full
+)
+
 # Fail-safe: a statusline must never render nothing. If any command trips the
 # strict-mode guards below, emit a minimal line and exit clean instead of
 # blanking. MODEL may be unset here, hence the default.
-trap 'printf "%s%s %s%s\n" "$MAUVE" "$ICON_MODEL" "${MODEL:-Claude}" "$RESET"; exit 0' ERR
+trap 'printf "%s%s %s%s\n" "$LAVENDER" "$ICON_MODEL" "${MODEL:-Claude}" "$RESET"; exit 0' ERR
 
 # ---------- Formatters ----------
 
@@ -77,11 +94,11 @@ fmt_tokens() {
   fi
 }
 
-# seconds -> 3d / 4h40m / 25m
+# seconds -> 1d05h / 4h40m / 25m
 fmt_duration() {
   local s=$1
   if ((s >= 86400)); then
-    printf "%dd" $((s / 86400))
+    printf "%dd%02dh" $((s / 86400)) $(((s % 86400) / 3600))
   elif ((s >= 3600)); then
     printf "%dh%02dm" $((s / 3600)) $(((s % 3600) / 60))
   else
@@ -101,13 +118,28 @@ pct_color() {
   fi
 }
 
-# pct -> pie glyph: 0 = empty, then 8 fill levels (~12.5% each)
-ctx_gauge() { # pct
+# reasoning-effort color: matches Claude Code's own effort-level colors.
+# Unknown/future level falls back to dim so a new level never breaks rendering.
+effort_color() { # level
+  case $1 in
+    low)    printf '%s' "$YELLOW" ;;
+    medium) printf '%s' "$GREEN" ;;
+    high)   printf '%s' "$BLUE" ;;
+    xhigh)  printf '%s' "$MAUVE" ;;
+    max)    printf '%s' "$RED" ;;
+    *)      printf '%s' "$DIM" ;;
+  esac
+}
+
+# pct -> gauge array index: 0 = empty, then 8 fill levels (~12.5% each)
+gauge_idx() { # pct
   local p=$1 i=0
   ((p > 0)) && i=$((p / 12 + 1))
   ((i > 8)) && i=8
-  printf '%s' "${CTX_GAUGE[i]}"
+  printf '%d' "$i"
 }
+ctx_gauge() { printf '%s' "${CTX_GAUGE[$(gauge_idx "$1")]}"; } # circular pie
+gau_gauge() { printf '%s' "${GAU_GAUGE[$(gauge_idx "$1")]}"; } # bordered gauge dial
 
 # a "icon NN% (detail)" meter: colored icon + %, dimmed parenthetical detail
 meter() { # icon pct detail
@@ -172,7 +204,7 @@ git_segment() { # workdir
 
 # ---------- Read input ----------
 
-# One jq pass extracts every field as a tab-separated row (14 spawns -> 1).
+# One jq pass extracts every field as a tab-separated row (15 spawns -> 1).
 # Fed to `read` via a here-string, not `< <(...)` — process substitution is a
 # parse error under /bin/sh (bash 3.2 POSIX mode). resets_at is coerced to an
 # epoch int here (floor floats; parse ISO-8601 strings) so bash arithmetic below
@@ -191,7 +223,8 @@ ROW=$(jq -r '[
     (.rate_limits.five_hour.used_percentage // 0 | floor),
     ((.rate_limits.five_hour.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
     (.rate_limits.seven_day.used_percentage // 0 | floor),
-    ((.rate_limits.seven_day.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end)
+    ((.rate_limits.seven_day.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
+    (.effort.level // "")
   ] | @tsv' <<<"$input")
 
 IFS=$'\t' read -r \
@@ -199,6 +232,7 @@ IFS=$'\t' read -r \
   CTX_PCT CTX_USED CTX_TOTAL CACHE_WRITE CACHE_READ \
   COST LINES_ADDED LINES_REMOVED \
   FIVE_PCT FIVE_RESET WEEK_PCT WEEK_RESET \
+  EFFORT \
   <<<"$ROW"
 
 # Belt-and-suspenders: anything non-numeric would break the arithmetic below.
@@ -212,8 +246,13 @@ WEEK_LEFT=$((WEEK_RESET > NOW ? WEEK_RESET - NOW : 0))
 
 # ---------- Assemble segments, join with the separator ----------
 
-# model — fixed mauve (identity, not a meter)
-segments=("${MAUVE}${ICON_MODEL} ${MODEL}${RESET}")
+# model — the model NAME is colored by reasoning effort (see effort_color): the
+# color itself is the effort indicator, no separate text. Falls back to lavender
+# when .effort is absent (models without the param).
+model_color=$LAVENDER
+[[ -n $EFFORT ]] && model_color=$(effort_color "$EFFORT")
+model_seg="${model_color}${ICON_MODEL} ${MODEL}${RESET}"
+segments=("$model_seg")
 
 segments+=(
   # context — pie gauge fills with usage; color also shifts green->red
@@ -225,7 +264,9 @@ segments+=(
   # lines — dim pencil, green/red churn
   "${DIM}${ICON_LINES}${RESET} ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
   "$(meter "$ICON_FIVE" "$FIVE_PCT" "$(fmt_duration "$FIVE_LEFT")")"
-  "$(meter "$ICON_WEEK" "$WEEK_PCT" "$(fmt_duration "$WEEK_LEFT")")"
+  # weekly — bordered gauge dial (fills empty->full); a distinct shape from the
+  # context pie so the glyph shows fill without being mistaken for it
+  "$(meter "$(gau_gauge "$WEEK_PCT")" "$WEEK_PCT" "$(fmt_duration "$WEEK_LEFT")")"
 )
 
 # git last — a long branch name trails at the end of the bar instead of shoving
