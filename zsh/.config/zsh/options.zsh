@@ -42,6 +42,13 @@ setopt INTERACTIVE_COMMENTS      # allow `# comments` at the prompt
 setopt NO_BEEP                   # shut up
 setopt NO_FLOW_CONTROL           # disable Ctrl-S / Ctrl-Q freeze
 
+# ===== CURSOR SHAPE =====
+# Assert a blinking bar cursor each prompt so it survives tmux (which resets to
+# block). The blink bit lives in the escape (5=blink, 6=steady) so it forwards
+# through tmux via terminal-features cstyle instead of relying on the terminal.
+_beam_cursor() { print -n '\e[5 q' }
+precmd_functions+=(_beam_cursor)
+
 # ===== ZSH-AUTOSUGGESTIONS (must be set before the plugin is sourced) =====
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_USE_ASYNC=1
