@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eu
 
 # Warn if tmux is too old for this config (needs >= 3.3; Amazon Linux 2 ships 1.8).
 if command -v tmux >/dev/null 2>&1; then
