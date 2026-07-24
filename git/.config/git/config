@@ -16,9 +16,11 @@
 [merge]
 	conflictstyle = zdiff3
 
-# delta = everyday pager. hunk (below) is opt-in for review sessions.
+# less as pager. -+X re-enables the alternate screen (git forces -X/--no-init
+# via LESS=FRX, which leaves output on screen after quit); -F/-R come from that
+# same LESS default. hunk (below) is opt-in for review sessions.
 [core]
-	pager = delta
+	pager = less -+X
 
 [interactive]
 	diffFilter = delta --color-only
@@ -26,13 +28,6 @@
 [delta]
 	navigate = true
 	line-numbers = true
-
-# Commit signing via SSH (the key itself is set in config.local).
-[gpg]
-	format = ssh
-
-[commit]
-	gpgsign = true
 
 [filter "lfs"]
 	required = true
