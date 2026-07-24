@@ -37,7 +37,7 @@ dotfiles/
 ├── hunk/         # hunk diff viewer config (Catppuccin frappe, split view)
 ├── lazygit/      # LazyGit TUI config
 ├── yazi/         # Yazi file manager config
-└── yabai/        # Yabai window manager + skhd hotkeys (macOS)
+└── aerospace/    # AeroSpace tiling window manager (macOS)
 ```
 
 ## Key Configurations
