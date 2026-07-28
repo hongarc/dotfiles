@@ -9,13 +9,21 @@ dotfiles/
 ├── zsh/          # .zshrc, .zsh_plugins.txt, starship.toml — Antidote + Starship
 ├── tmux/         # Catppuccin Frappé theme, Colemak bindings, Ctrl-m prefix
 ├── neovim/       # LazyVim-based config with custom plugins and keymaps
+├── ghostty/      # Terminal (macOS) — Frappé theme, blinking block cursor
+├── git/          # Shared git config; identity split into untracked config.local
+├── hunk/         # Diff viewer — Frappé, split view
 ├── lazygit/      # Git TUI — Frappé palette, Colemak keybindings
 ├── lazydocker/   # Docker TUI — Frappé palette
 ├── yazi/         # File manager — Frappé theme
 ├── btop/         # System monitor config
+├── claude/       # Claude Code statusline
+├── aerospace/    # Tiling window manager (macOS)
 ├── hyprland/     # Wayland compositor bundle (Fedora) — see hyprland/README.md
 └── stow-all.sh   # Apply all packages at once
 ```
+
+`stow-all.sh` auto-discovers every top-level directory as a package, so a new
+one only needs to exist to be linked.
 
 ## Fresh machine bootstrap
 
@@ -53,7 +61,8 @@ stow -nRt ~ zsh
 ## Key details
 
 - **Keyboard layout:** Colemak — navigation keys are `h/n/e/i` instead of `h/j/k/l`
-- **Theme:** Catppuccin Frappé throughout (tmux, lazygit, lazydocker, yazi)
+- **Theme:** Catppuccin Frappé throughout (ghostty, tmux, lazygit, lazydocker, yazi, hunk)
+- **Cursor:** blinking block — set by ghostty and re-asserted each zsh prompt
 - **Tmux prefix:** `Ctrl-m`
 - **FZF completion trigger:** `//`
 - **Plugin manager:** Antidote (zsh), LazyVim/Lazy.nvim (neovim)

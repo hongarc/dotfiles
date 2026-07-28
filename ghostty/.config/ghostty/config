@@ -1,0 +1,15 @@
+font-family = "CaskaydiaCove Nerd Font"
+
+font-size = 16
+theme= Catppuccin Frappe
+
+term = xterm-256color
+window-title-font-family = "JetBrainsMono Nerd Font"
+window-save-state = always
+macos-option-as-alt = true
+
+cursor-style = block
+cursor-style-blink = true
+# shell integration's zle-line-init forces a bar cursor; keep path/title
+shell-integration-features = no-cursor
+

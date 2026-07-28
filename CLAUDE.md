@@ -33,11 +33,16 @@ dotfiles/
 ├── zsh/          # Shell: .zshrc, .zsh_plugins.txt, starship.toml
 ├── tmux/         # Tmux config with Catppuccin theme
 ├── neovim/       # LazyVim-based Neovim config
+├── ghostty/      # Ghostty terminal config (macOS)
 ├── git/          # Shared git config; identity split into untracked config.local
 ├── hunk/         # hunk diff viewer config (Catppuccin frappe, split view)
 ├── lazygit/      # LazyGit TUI config
+├── lazydocker/   # LazyDocker TUI config
 ├── yazi/         # Yazi file manager config
-└── aerospace/    # AeroSpace tiling window manager (macOS)
+├── btop/         # btop system monitor config
+├── claude/       # Claude Code statusline
+├── aerospace/    # AeroSpace tiling window manager (macOS)
+└── hyprland/     # Hyprland Wayland bundle (Fedora)
 ```
 
 ## Key Configurations
@@ -47,6 +52,19 @@ dotfiles/
 - **Starship** prompt configured in `.config/starship.toml`
 - Key plugins: fzf-tab, zoxide, zsh-autosuggestions, zsh-syntax-highlighting
 - FZF completion trigger: `//`
+- `options.zsh` re-asserts a blinking block cursor (`\e[1 q`) in `precmd` so it
+  survives tmux
+
+### Ghostty (`ghostty/`)
+- Config lives at `~/.config/ghostty/config` (XDG); Ghostty reads that on macOS
+  too, so the `~/Library/Application Support/com.mitchellh.ghostty/` copy is
+  deliberately unused — keeping both would silently drift
+- `shell-integration-features = no-cursor` is required for the blinking block
+  cursor. Ghostty's zsh integration registers a `zle-line-init` hook that prints
+  `\e[5 q` (bar); zle runs *after* `precmd`, so it overrides the shell's cursor
+  on every prompt. Symptom if re-enabled: block cursor at startup, bar at the
+  prompt, and a nested `zsh` looks correct (the integration is injected once via
+  a `ZDOTDIR` swap and is not inherited by child shells)
 
 ### Neovim (`neovim/`)
 - Based on **LazyVim** starter template
