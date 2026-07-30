@@ -97,17 +97,21 @@ automatically-unhide-macos-hidden-apps = false
     alt-slash = 'layout tiles horizontal vertical'
     alt-comma = 'layout accordion horizontal vertical'
 
+    # Navigation is Colemak hnei, matching tmux/neovim/yazi (see CLAUDE.md).
+    # With key-mapping.preset = 'colemak' these notations resolve to the physical
+    # QWERTY h/j/k/l keys, so hnei is both the letter you see and the vim row you
+    # reach for. Writing hjkl here would scatter onto QWERTY h/y/n/u instead.
     # See: https://nikitabobko.github.io/AeroSpace/commands#focus
     alt-h = 'focus left'
-    alt-j = 'focus down'
-    alt-k = 'focus up'
-    alt-l = 'focus right'
+    alt-n = 'focus down'
+    alt-e = 'focus up'
+    alt-i = 'focus right'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#move
     alt-shift-h = 'move left'
-    alt-shift-j = 'move down'
-    alt-shift-k = 'move up'
-    alt-shift-l = 'move right'
+    alt-shift-n = 'move down'
+    alt-shift-e = 'move up'
+    alt-shift-i = 'move right'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#resize
     alt-minus = 'resize smart -50'
@@ -123,16 +127,18 @@ automatically-unhide-macos-hidden-apps = false
     alt-7 = 'workspace 7'
     alt-8 = 'workspace 8'
     alt-9 = 'workspace 9'
-    alt-a = 'workspace A' # In your config, you can drop workspace bindings that you don't need
+    # h/n/e/i are taken by navigation above, so they get no workspace binding —
+    # j/k/l are free now and take their place (upstream skipped hjkl for QWERTY).
+    alt-a = 'workspace A' # Drop any workspace binding you don't need
     alt-b = 'workspace B'
     alt-c = 'workspace C'
     alt-d = 'workspace D'
-    alt-e = 'workspace E'
     alt-f = 'workspace F'
     alt-g = 'workspace G'
-    alt-i = 'workspace I'
+    alt-j = 'workspace J'
+    alt-k = 'workspace K'
+    alt-l = 'workspace L'
     alt-m = 'workspace M'
-    alt-n = 'workspace N'
     alt-o = 'workspace O'
     alt-p = 'workspace P'
     alt-q = 'workspace Q'
@@ -160,12 +166,12 @@ automatically-unhide-macos-hidden-apps = false
     alt-shift-b = 'move-node-to-workspace B'
     alt-shift-c = 'move-node-to-workspace C'
     alt-shift-d = 'move-node-to-workspace D'
-    alt-shift-e = 'move-node-to-workspace E'
     alt-shift-f = 'move-node-to-workspace F'
     alt-shift-g = 'move-node-to-workspace G'
-    alt-shift-i = 'move-node-to-workspace I'
+    alt-shift-j = 'move-node-to-workspace J'
+    alt-shift-k = 'move-node-to-workspace K'
+    alt-shift-l = 'move-node-to-workspace L'
     alt-shift-m = 'move-node-to-workspace M'
-    alt-shift-n = 'move-node-to-workspace N'
     alt-shift-o = 'move-node-to-workspace O'
     alt-shift-p = 'move-node-to-workspace P'
     alt-shift-q = 'move-node-to-workspace Q'
@@ -199,10 +205,15 @@ automatically-unhide-macos-hidden-apps = false
     #s = ['layout sticky tiling', 'mode main']
 
     alt-shift-h = ['join-with left', 'mode main']
-    alt-shift-j = ['join-with down', 'mode main']
-    alt-shift-k = ['join-with up', 'mode main']
-    alt-shift-l = ['join-with right', 'mode main']
+    alt-shift-n = ['join-with down', 'mode main']
+    alt-shift-e = ['join-with up', 'mode main']
+    alt-shift-i = ['join-with right', 'mode main']
 
     down = 'volume down'
     up = 'volume up'
     shift-down = ['volume set 0', 'mode main']
+
+# Don't tile Finder — let it float
+[[on-window-detected]]
+    if.app-id = 'com.apple.finder'
+    run = 'layout floating'

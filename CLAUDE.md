@@ -97,6 +97,9 @@ dotfiles/
 This setup uses **Colemak keyboard layout** navigation keys throughout:
 - `h/n/e/i` replaces `h/j/k/l` for left/down/up/right
 - This applies to tmux pane navigation, copy mode, and vim-style keybindings
+- AeroSpace window focus/move too, via `[key-mapping] preset = 'colemak'` — that
+  preset resolves `h/n/e/i` to the physical QWERTY `h/j/k/l` keys, so writing
+  `hjkl` there would land on QWERTY `h/y/n/u` instead. `j/k/l` are workspaces.
 
 ## Git Submodules
 
