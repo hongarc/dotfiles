@@ -224,7 +224,8 @@ ROW=$(jq -r '[
     ((.rate_limits.five_hour.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
     (.rate_limits.seven_day.used_percentage // 0 | floor),
     ((.rate_limits.seven_day.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
-    (.effort.level // "")
+    (.effort.level // ""),
+    (.session_name // "")
   ] | @tsv' <<<"$input")
 
 IFS=$'\t' read -r \
@@ -232,7 +233,7 @@ IFS=$'\t' read -r \
   CTX_PCT CTX_USED CTX_TOTAL CACHE_WRITE CACHE_READ \
   COST LINES_ADDED LINES_REMOVED \
   FIVE_PCT FIVE_RESET WEEK_PCT WEEK_RESET \
-  EFFORT \
+  EFFORT SESSION_NAME \
   <<<"$ROW"
 
 # Belt-and-suspenders: anything non-numeric would break the arithmetic below.
@@ -279,3 +280,18 @@ for s in "${segments[@]}"; do
   out+=${out:+$SEP}$s
 done
 printf '%s\n' "$out"
+
+# ---------- tmux window name follows /rename ----------
+# `/rename <name>` in Claude lands here as .session_name; mirror it onto the tmux
+# window so the tab reads the session name instead of the cwd basename. Nothing
+# happens outside tmux, or in a session that was never renamed.
+#
+# rename-window also turns automatic-rename off for that window (tmux(1)), so the
+# name sticks — the SessionEnd hook in settings.json unsets it to restore
+# automatic-rename-format.
+#
+# ponytail: one tmux fork per statusline render, only for renamed sessions. Cache
+# the last-applied name if that ever shows up in a profile.
+if [[ -n ${TMUX:-} && -n $SESSION_NAME ]]; then
+  tmux rename-window -t "${TMUX_PANE:-}" "$SESSION_NAME" 2>/dev/null || true
+fi
