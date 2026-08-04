@@ -190,6 +190,9 @@ automatically-unhide-macos-hidden-apps = false
     # See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
     alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
+    # Escape hatch for any popup the on-window-detected rules below miss
+    alt-shift-space = 'layout floating tiling'
+
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-semicolon = 'mode service'
 
@@ -217,3 +220,13 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-id = 'com.apple.finder'
     run = 'layout floating'
+
+# Browser auth/consent popups (Google OAuth etc.) are plain AXWindows, so
+# AeroSpace tiles them like a real window, and 0.21 has no is-dialog matcher.
+# `if.window-title-regex-substring` can't work here either: Edge only sets the
+# title ~1s after the window appears, so at detection time it is still
+# "Untitled". So float every new Edge window and let the script tile back the
+# ones whose title turns out not to be an auth page.
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.edgemac'
+    run = ['layout floating', 'exec-and-forget ~/.config/aerospace/float-auth-popups.sh']
