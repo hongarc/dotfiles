@@ -2,8 +2,8 @@
 #
 # Claude Code status line. Reads the status JSON on stdin and prints one line:
 #
-#   <model> (name tinted by effort) │ <ctx>% (used/total) │ <cache> │ <cost> │
-#   +lines -lines │ <5h>% (reset) │ <week>% (reset) │ <branch> +staged !mod ?untracked ⇡ahead
+#   <model> (name tinted by effort) │ <ctx>% │ <5h>% (reset) │ <week>% (reset) │
+#   <cache> │ <cost> │ +lines -lines │ <branch> +staged !mod ?untracked ⇡ahead
 #
 # Colors are Catppuccin frappe to match starship + tmux. Visual hierarchy:
 #   colored = act on it (usage %, git flags, line churn) · dim = context detail.
@@ -141,10 +141,12 @@ gauge_idx() { # pct
 ctx_gauge() { printf '%s' "${CTX_GAUGE[$(gauge_idx "$1")]}"; } # circular pie
 gau_gauge() { printf '%s' "${GAU_GAUGE[$(gauge_idx "$1")]}"; } # bordered gauge dial
 
-# a "icon NN% (detail)" meter: colored icon + %, dimmed parenthetical detail
-meter() { # icon pct detail
-  printf '%s%s %d%%%s %s(%s)%s' \
-    "$(pct_color "$2")" "$1" "$2" "$RESET" "$DIM" "$3" "$RESET"
+# a "icon NN% (detail)" meter: colored icon + %, dimmed parenthetical detail.
+# Detail is optional — omit it for a bare "icon NN%".
+meter() { # icon pct [detail]
+  printf '%s%s %d%%%s' "$(pct_color "$2")" "$1" "$2" "$RESET"
+  [[ -n ${3:-} ]] && printf ' %s(%s)%s' "$DIM" "$3" "$RESET"
+  return 0
 }
 
 # git branch + working-tree flags (starship-style, only nonzero shown).
@@ -213,8 +215,6 @@ ROW=$(jq -r '[
     .model.display_name // "?",
     .workspace.current_dir // .cwd // "",
     (.context_window.used_percentage // 0 | floor),
-    .context_window.total_input_tokens // 0,
-    .context_window.context_window_size // 0,
     .context_window.current_usage.cache_creation_input_tokens // 0,
     .context_window.current_usage.cache_read_input_tokens // 0,
     .cost.total_cost_usd // 0,
@@ -224,16 +224,15 @@ ROW=$(jq -r '[
     ((.rate_limits.five_hour.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
     (.rate_limits.seven_day.used_percentage // 0 | floor),
     ((.rate_limits.seven_day.resets_at // 0) | if type == "string" then (fromdateiso8601? // 0) else floor end),
-    (.effort.level // ""),
-    (.session_name // "")
+    (.effort.level // "")
   ] | @tsv' <<<"$input")
 
 IFS=$'\t' read -r \
   MODEL WORKDIR \
-  CTX_PCT CTX_USED CTX_TOTAL CACHE_WRITE CACHE_READ \
+  CTX_PCT CACHE_WRITE CACHE_READ \
   COST LINES_ADDED LINES_REMOVED \
   FIVE_PCT FIVE_RESET WEEK_PCT WEEK_RESET \
-  EFFORT SESSION_NAME \
+  EFFORT \
   <<<"$ROW"
 
 # Belt-and-suspenders: anything non-numeric would break the arithmetic below.
@@ -255,19 +254,20 @@ model_color=$LAVENDER
 model_seg="${model_color}${ICON_MODEL} ${MODEL}${RESET}"
 segments=("$model_seg")
 
+# Meters first (act-on-it), then the detail segments (cache/cost/churn).
 segments+=(
   # context — pie gauge fills with usage; color also shifts green->red
-  "$(meter "$(ctx_gauge "$CTX_PCT")" "$CTX_PCT" "$(fmt_tokens "$CTX_USED")/$(fmt_tokens "$CTX_TOTAL")")"
+  "$(meter "$(ctx_gauge "$CTX_PCT")" "$CTX_PCT")"
+  "$(meter "$ICON_FIVE" "$FIVE_PCT" "$(fmt_duration "$FIVE_LEFT")")"
+  # weekly — bordered gauge dial (fills empty->full); a distinct shape from the
+  # context pie so the glyph shows fill without being mistaken for it
+  "$(meter "$(gau_gauge "$WEEK_PCT")" "$WEEK_PCT" "$(fmt_duration "$WEEK_LEFT")")"
   # cache — sky accent, dimmed values (low-priority info)
   "${SKY}${ICON_CACHE}${RESET} ${DIM}↑$(fmt_tokens "$CACHE_WRITE") ↓$(fmt_tokens "$CACHE_READ")${RESET}"
   # cost — peach accent (money); icon already implies $, so no literal $ prefix
   "${PEACH}${ICON_COST}$(printf '%.2f' "$COST")${RESET}"
   # lines — dim pencil, green/red churn
   "${DIM}${ICON_LINES}${RESET} ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
-  "$(meter "$ICON_FIVE" "$FIVE_PCT" "$(fmt_duration "$FIVE_LEFT")")"
-  # weekly — bordered gauge dial (fills empty->full); a distinct shape from the
-  # context pie so the glyph shows fill without being mistaken for it
-  "$(meter "$(gau_gauge "$WEEK_PCT")" "$WEEK_PCT" "$(fmt_duration "$WEEK_LEFT")")"
 )
 
 # git last — a long branch name trails at the end of the bar instead of shoving
@@ -280,18 +280,3 @@ for s in "${segments[@]}"; do
   out+=${out:+$SEP}$s
 done
 printf '%s\n' "$out"
-
-# ---------- tmux window name follows /rename ----------
-# `/rename <name>` in Claude lands here as .session_name; mirror it onto the tmux
-# window so the tab reads the session name instead of the cwd basename. Nothing
-# happens outside tmux, or in a session that was never renamed.
-#
-# rename-window also turns automatic-rename off for that window (tmux(1)), so the
-# name sticks — the SessionEnd hook in settings.json unsets it to restore
-# automatic-rename-format.
-#
-# ponytail: one tmux fork per statusline render, only for renamed sessions. Cache
-# the last-applied name if that ever shows up in a profile.
-if [[ -n ${TMUX:-} && -n $SESSION_NAME ]]; then
-  tmux rename-window -t "${TMUX_PANE:-}" "$SESSION_NAME" 2>/dev/null || true
-fi
