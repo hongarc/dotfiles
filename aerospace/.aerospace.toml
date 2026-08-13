@@ -221,6 +221,99 @@ automatically-unhide-macos-hidden-apps = false
     if.app-id = 'com.apple.finder'
     run = 'layout floating'
 
+# TextEdit is a scratch editor — every window is a throwaway note, so float the
+# whole app rather than letting it split the workspace.
+[[on-window-detected]]
+    if.app-id = 'com.apple.TextEdit'
+    run = 'layout floating'
+
+# Single-window utilities and overlays. Each of these opens one small window that
+# is read, dismissed, and never arranged next to anything, so tiling them only
+# costs half the workspace. KeyCastr and Stickies are the strongest cases: both
+# are meant to sit on top of other windows, and tiling breaks them outright.
+[[on-window-detected]]
+    if.app-id = 'com.apple.calculator'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.systempreferences'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.ActivityMonitor'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.Console'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.DiskUtility'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.Stickies'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'io.github.keycastr'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.bitwarden.desktop'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.Passwords'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.lamquangminh.evkey'
+    run = 'layout floating'
+
+# Logi Options+ ships two bundle ids: `com.logi.optionsplus` is the .app in
+# /Applications, but the process that actually owns the settings window — and so
+# the id AeroSpace matches on — is `com.logi.cp-dev-mgr`. Both are listed because
+# which one appears depends on how the app was launched.
+[[on-window-detected]]
+    if.app-id = 'com.logi.optionsplus'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.logi.cp-dev-mgr'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'org.openvpn.client.app'
+    run = 'layout floating'
+
+# Fixed aspect ratio windows. Tiling stretches these to the container, which
+# either letterboxes the content or distorts it — a mirrored phone screen and a
+# remote desktop are the obvious ones.
+[[on-window-detected]]
+    if.app-id = 'com.apple.ScreenContinuity'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.ScreenSharing'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.FaceTime'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.QuickTimePlayerX'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.PhotoBooth'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.screenshot.launcher'
+    run = 'layout floating'
+
 # Browser auth/consent popups (Google OAuth etc.) are plain AXWindows, so
 # AeroSpace tiles them like a real window, and 0.21 has no is-dialog matcher.
 # `if.window-title-regex-substring` can't work here either: Edge only sets the
@@ -230,3 +323,27 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-id = 'com.microsoft.edgemac'
     run = ['layout floating', 'exec-and-forget ~/.config/aerospace/float-auth-popups.sh']
+
+# Chrome has the same late-title behaviour as Edge, and the script keys off
+# AEROSPACE_WINDOW_ID rather than an app, so it applies unchanged.
+[[on-window-detected]]
+    if.app-id = 'com.google.Chrome'
+    run = ['layout floating', 'exec-and-forget ~/.config/aerospace/float-auth-popups.sh']
+
+# Same story for Thunderbird's secondary windows (calendar event, reminder,
+# compose, settings): real AXWindows, so they get tiled and split the workspace.
+# A title matcher is no help either — a popup's title is arbitrary (an event
+# window is titled with the event summary) — so the script decides by window
+# count instead: the mail window is the only Thunderbird window that exists on
+# its own.
+[[on-window-detected]]
+    if.app-id = 'org.mozilla.thunderbirdbeta'
+    run = ['layout floating', 'exec-and-forget ~/.config/aerospace/float-thunderbird-popups.sh']
+
+# Zoom opens several real AXWindows per call (share toolbar, meeting controls,
+# participants, chat), so joining a meeting resplits the workspace repeatedly.
+# Its titles are stable, so the script keeps an allowlist of the windows worth
+# tiling and leaves everything else floating.
+[[on-window-detected]]
+    if.app-id = 'us.zoom.xos'
+    run = ['layout floating', 'exec-and-forget ~/.config/aerospace/float-zoom-popups.sh']
