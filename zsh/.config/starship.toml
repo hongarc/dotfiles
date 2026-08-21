@@ -13,6 +13,7 @@ $directory\
 $git_branch\
 $git_status\
 [](fg:#e58d5d bg:#6fb3cf)\
+$bun\
 $c\
 $elixir\
 $elm\
@@ -56,6 +57,11 @@ truncation_symbol = "…/"
 "Downloads" = " "
 "Music" = " "
 "Pictures" = " "
+
+[bun]
+symbol = ""
+style = "bold fg:#232634 bg:#6fb3cf"
+format = '[ $symbol ($version) ]($style)'
 
 [c]
 symbol = " "
