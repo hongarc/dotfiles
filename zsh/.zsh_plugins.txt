@@ -1,4 +1,7 @@
 # Git integration and aliases
+# NOTE: plugins/git aliases such as ggl/ggp/ggpull/ggpush call
+# `git_current_branch`, which upstream keeps in omz's lib/ (not the plugin).
+# We define it ourselves in .config/zsh/functions.zsh instead of loading the lib.
 ohmyzsh/ohmyzsh path:plugins/git
 
 # Auto-fetch git updates

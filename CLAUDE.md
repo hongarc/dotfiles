@@ -54,6 +54,19 @@ dotfiles/
 - FZF completion trigger: `//`
 - `options.zsh` re-asserts a blinking block cursor (`\e[1 q`) in `precmd` so it
   survives tmux
+- `functions.zsh` holds standalone ports of the oh-my-zsh functions worth having
+  (`take`, `x`/`extract`, `copypath`, `copyfile`, `zsh_stats`) plus the ZLE
+  widgets `keys.zsh` binds (`copybuffer` on Ctrl-O, `sudo-command-line` on
+  Esc Esc). Nothing in it depends on omz's `lib/` — the ports are deliberate, so
+  don't swap them back for `ohmyzsh/ohmyzsh path:lib/*` bundles
+- **omz plugin gotcha:** an `ohmyzsh/ohmyzsh path:plugins/<name>` bundle does NOT
+  pull in the omz `lib/` functions that plugin calls. `plugins/git` is the live
+  example: its `ggl`/`ggp`/`ggpull`/`ggpush` call `git_current_branch`, which
+  upstream keeps in `lib/git.zsh`. We define it in `functions.zsh` instead.
+  Symptom of a missing lib function: `zsh: command not found: <fn>` when running
+  a plugin alias. Check with `rg -o '<libfn>' plugins/<name>/*.plugin.zsh`
+- The main keymap is aliased to `viins`, so key bindings need `-M viins`/`-M vicmd`
+  to take effect (a bare `bindkey` hits `main`, i.e. `viins`)
 
 ### Ghostty (`ghostty/`)
 - Config lives at `~/.config/ghostty/config` (XDG); Ghostty reads that on macOS
