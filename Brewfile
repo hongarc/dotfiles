@@ -4,8 +4,7 @@
 # --- Shell & prompt ---
 brew "stow"
 brew "starship"
-brew "antidote"
-brew "nushell"
+brew "antidote"            # fallback only: plugins.zsh git-clones it to ~/.antidote
 
 # --- Modern CLI replacements ---
 brew "eza"
@@ -29,8 +28,8 @@ brew "terminal-notifier"  # clickable notifications for the Claude tmux hooks
 
 # --- Editor ---
 brew "neovim"
-brew "mise"
-brew "bun"
+brew "mise"                # fallback only: installed here via https://mise.run
+brew "bun"                 # fallback only: installed here via bun.sh/install
 
 # --- System info ---
 brew "fastfetch"
@@ -40,7 +39,7 @@ brew "yazi"
 brew "btop"
 
 # --- Docker TUI ---
-brew "lazydocker"
+brew "lazydocker"          # fallback only: installed here via mise
 
 # --- Misc ---
 brew "thefuck"
