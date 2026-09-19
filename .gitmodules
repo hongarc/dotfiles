@@ -11,3 +11,7 @@
 [submodule "tmux/.config/tmux/plugins/tmux-fzf"]
 	path = tmux/.config/tmux/plugins/tmux-fzf
 	url = https://github.com/sainnhe/tmux-fzf.git
+[submodule "tmux/.config/tmux/plugins/hiroppy/tmux-agent-sidebar"]
+	path = tmux/.config/tmux/plugins/hiroppy/tmux-agent-sidebar
+	url = https://github.com/hiroppy/tmux-agent-sidebar.git
+	branch = v0.13.0

@@ -91,7 +91,7 @@ dotfiles/
   - `theme.conf` — Catppuccin (frappe) + status bar
   - `keys.conf` — all bindings (splits, pane nav, resize, window switch, reload, copy-mode)
   - `plugins.conf` — plugin env vars + `run` loaders
-- Plugins: catppuccin, tmux-cpu, tmux-battery, tmux-fzf
+- Plugins: catppuccin, tmux-cpu, tmux-battery, tmux-fzf, tmux-agent-sidebar
 - Status bar at top: session (left), application + cpu (right)
 - Prefix: `Ctrl-m`
 - **Colemak keyboard layout** bindings: hnei instead of hjkl
@@ -101,6 +101,8 @@ dotfiles/
   - Pane resize (repeatable): `H/N/E/I`
   - Window switching: `u/y` (next/previous)
   - tmux-fzf menu: `f` (popup)
+  - Agent sidebar: `a` this window, `A` all windows (not `e`/`E` — those are
+    Colemak pane-up / resize-up)
   - Reload config: `r`
 - Copy mode: vi-style with Colemak navigation, `v` to select, `y` copies via `pbcopy`
 - Windows/panes start at index 1

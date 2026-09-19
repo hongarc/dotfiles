@@ -16,7 +16,8 @@ tmux/
         ├── catppuccin/tmux
         ├── tmux-plugins/tmux-cpu
         ├── tmux-plugins/tmux-battery
-        └── tmux-fzf
+        ├── tmux-fzf
+        └── hiroppy/tmux-agent-sidebar
 ```
 
 Source order: `options → theme → keys → plugins`. Plugins load last so they see final option values.
@@ -66,6 +67,8 @@ All keys assume the Colemak layout — `h/n/e/i` = left/down/up/right.
 | `H N E I` | Resize panes (repeatable) |
 | `u` / `y` | Next / previous window |
 | `f` | tmux-fzf menu (popup) |
+| `a` | Agent sidebar — toggle in this window |
+| `A` | Agent sidebar — toggle in every window |
 | `r` | Reload config |
 
 ### Copy mode (vi)
@@ -91,6 +94,7 @@ Loaded from `plugins.conf`:
 - [tmux-plugins/tmux-cpu](https://github.com/tmux-plugins/tmux-cpu)
 - [tmux-plugins/tmux-battery](https://github.com/tmux-plugins/tmux-battery)
 - [sainnhe/tmux-fzf](https://github.com/sainnhe/tmux-fzf)
+- [hiroppy/tmux-agent-sidebar](https://github.com/hiroppy/tmux-agent-sidebar)
 
 tmux-fzf is configured in `plugins.conf`:
 ```
@@ -98,6 +102,25 @@ TMUX_FZF_LAUNCH_KEY="f"
 TMUX_FZF_OPTIONS="-p -w 80% -h 60% -m"
 TMUX_FZF_ORDER="session|window|pane|command|keybinding|clipboard|process"
 ```
+
+tmux-agent-sidebar shows every Claude Code / Codex / OpenCode pane across all
+sessions in one panel. Behaviour lives in `plugins.conf`, colours in
+`theme.conf` (the shipped 256-colour defaults are remapped to frappe):
+```
+set -g @sidebar_key "a"          # `e`/`E` are Colemak pane-up / resize-up here
+set -g @sidebar_key_all "A"
+set -g @sidebar_position "right"
+set -g @sidebar_width "20%"
+set -g @sidebar_auto_create "off"
+```
+
+The panel only fills in once the agent reports to it. For Claude Code, run
+`/plugin marketplace add ~/.config/tmux/plugins/hiroppy/tmux-agent-sidebar`
+then `/plugin install tmux-agent-sidebar@hiroppy` inside Claude Code — that
+installs the hooks as a plugin instead of editing `~/.claude/settings.json`.
+The binary is not in git (upstream ignores `bin/`); after a fresh clone the
+loader runs the plugin's install wizard, or fetch it directly with
+`./install-wizard.sh download-binary` in the submodule.
 
 ## Adding / removing things
 

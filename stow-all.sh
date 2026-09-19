@@ -14,6 +14,18 @@ fi
 # Ensure tmux plugins (and any other submodules) are present on a fresh clone
 git submodule update --init --recursive
 
+# tmux-agent-sidebar hooks: Claude Code runs hook.sh from its own plugin cache,
+# where PLUGIN_DIR has no bin/. That copy then looks for ~/.tmux/plugins (TPM) —
+# which this repo does not use — and otherwise gives up silently, so the sidebar
+# would show git status and nothing else. Putting the binary on PATH gives the
+# wrapper a resolvable third option. Skipped until the binary is downloaded
+# (see tmux/README.md).
+sidebar_bin="$PWD/tmux/.config/tmux/plugins/hiroppy/tmux-agent-sidebar/bin/tmux-agent-sidebar"
+if [ -x "$sidebar_bin" ]; then
+  mkdir -p ~/.local/bin
+  ln -sf "$sidebar_bin" ~/.local/bin/tmux-agent-sidebar
+fi
+
 # Re-stow all packages (idempotent: -R removes then re-creates symlinks)
 # */  auto-discovers every top-level directory as a stow package
 stow -Rt ~ */
