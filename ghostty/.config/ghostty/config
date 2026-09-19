@@ -1,15 +1,21 @@
+# Font
 font-family = "CaskaydiaCove Nerd Font"
+font-size = 15
 
-font-size = 16
-theme= Catppuccin Frappe
-
+# Theme & Terminal Environment
+theme = Catppuccin Frappe
 term = xterm-256color
-window-title-font-family = "JetBrainsMono Nerd Font"
 window-save-state = always
 macos-option-as-alt = true
 
+# Cursor
 cursor-style = block
-cursor-style-blink = true
-# shell integration's zle-line-init forces a bar cursor; keep path/title
+cursor-style-blink = false
 shell-integration-features = no-cursor
 
+# Programming Ligatures
+font-feature = liga
+font-feature = calt
+
+# Optional: distinguish 0 from O
+# font-feature = zero
