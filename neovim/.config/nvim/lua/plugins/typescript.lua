@@ -9,12 +9,13 @@ return {
         vtsls = {
           settings = {
             typescript = {
-              -- Cap the tsserver heap. Without this, tsserver sizes its heap
-              -- to a fraction of total system RAM and never gives it back.
-              -- 3072 MB is a sane ceiling for big monorepos; drop to 2048 if
-              -- you still see pressure, raise if you get "out of memory" crashes.
+              -- Becomes tsserver's --max-old-space-size. V8 lets the heap
+              -- grow to near this ceiling before it collects hard, so the
+              -- ceiling IS the resting size: at 3072 a slarck-sized program
+              -- (2194 files) sat on 2.7 GB while `tsc --extendedDiagnostics`
+              -- says it needs 518 MB. Raise only on "out of memory" crashes.
               tsserver = {
-                maxTsServerMemory = 3072,
+                maxTsServerMemory = 1536,
                 experimental = {
                   -- Project-wide diagnostics scans the entire project graph
                   -- (huge RAM/CPU). Off = diagnose only open files.
