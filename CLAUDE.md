@@ -52,7 +52,7 @@ dotfiles/
 - **Starship** prompt configured in `.config/starship.toml`
 - Key plugins: fzf-tab, zoxide, zsh-autosuggestions, zsh-syntax-highlighting
 - FZF completion trigger: `//`
-- `options.zsh` re-asserts a blinking block cursor (`\e[1 q`) in `precmd` so it
+- `options.zsh` re-asserts a steady block cursor (`\e[2 q`) in `precmd` so it
   survives tmux
 - `functions.zsh` holds standalone ports of the oh-my-zsh functions worth having
   (`take`, `x`/`extract`, `copypath`, `copyfile`, `zsh_stats`) plus the ZLE
@@ -72,8 +72,8 @@ dotfiles/
 - Config lives at `~/.config/ghostty/config` (XDG); Ghostty reads that on macOS
   too, so the `~/Library/Application Support/com.mitchellh.ghostty/` copy is
   deliberately unused — keeping both would silently drift
-- `shell-integration-features = no-cursor` is required for the blinking block
-  cursor. Ghostty's zsh integration registers a `zle-line-init` hook that prints
+- `shell-integration-features = no-cursor` is required for the block cursor.
+  Ghostty's zsh integration registers a `zle-line-init` hook that prints
   `\e[5 q` (bar); zle runs *after* `precmd`, so it overrides the shell's cursor
   on every prompt. Symptom if re-enabled: block cursor at startup, bar at the
   prompt, and a nested `zsh` looks correct (the integration is injected once via

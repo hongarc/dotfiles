@@ -43,11 +43,13 @@ setopt NO_BEEP                   # shut up
 setopt NO_FLOW_CONTROL           # disable Ctrl-S / Ctrl-Q freeze
 
 # ===== CURSOR SHAPE =====
-# Assert a blinking block cursor each prompt so it survives tmux (which resets
+# Assert a steady block cursor each prompt so it survives tmux (which resets
 # it). The blink bit lives in the escape (1=blink, 2=steady) so it forwards
 # through tmux via terminal-features cstyle instead of relying on the terminal.
-_beam_cursor() { print -n '\e[1 q' }
-precmd_functions+=(_beam_cursor)
+# Steady matches ghostty's cursor-style-blink = false; that setting alone is not
+# enough, because this escape is what the prompt ends up with.
+_block_cursor() { print -n '\e[2 q' }
+precmd_functions+=(_block_cursor)
 
 # ===== ZSH-AUTOSUGGESTIONS (must be set before the plugin is sourced) =====
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
