@@ -27,7 +27,7 @@ dotdoctor() {
     # --- base: bootstrap + editors + multiplexer ---
     "git:base:git:sudo yum install -y git"
     "stow:base:stow:sudo yum install -y stow   (or: pip install --user stow)"
-    "tmux:base:tmux:build >=3.3 from source — see tmux/README.md"
+    "tmux:base:tmux:build >=3.4 from source — see tmux/README.md"
     "nvim:base:neovim:sudo yum install -y neovim   (or use the AppImage)"
     # --- extra: nice-to-have TUIs + helpers ---
     "gh:extra:gh:https://github.com/cli/cli#installation"

@@ -1,5 +1,5 @@
 # ===== MISE (version manager) — must come before tools it manages =====
-[ -x ~/.local/bin/mise ] && eval "$(~/.local/bin/mise activate zsh)"
+eval_init mise activate zsh
 
 # ===== BAT =====
 export BAT_THEME="Catppuccin Frappe"

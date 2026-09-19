@@ -19,7 +19,3 @@ eval_init() {
 for f in options path completion plugins functions keys tools aliases doctor; do
   [[ -r "$ZSH_CONFIG/$f.zsh" ]] && source "$ZSH_CONFIG/$f.zsh"
 done
-
-
-# mise version manager activation (added 2026-08-26)
-eval "$(mise activate zsh)"

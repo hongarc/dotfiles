@@ -17,7 +17,6 @@ path=(
   $HOME/.local/bin
   $BUN_INSTALL/bin
   $PNPM_HOME
-  $HOME/.cache/lm-studio/bin
   /usr/local/bin
   $path
 )
