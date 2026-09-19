@@ -233,7 +233,6 @@ All in `hyprland/.config/hypr/scripts/`:
 | `wallpaper.sh` | random / next / prev / set / watch — swww driver |
 | `power-menu.sh` | fuzzel-driven power menu (Lock / Logout / Suspend / Reboot / Shutdown) |
 | `mic-monitor.sh` | toggle pw-loopback for hear-yourself in headphones |
-| `notifications.sh` | mako-era notification picker (legacy fallback) |
 | `weather.sh` | wttr.in JSON for waybar (defaults to Da Nang) |
 | `updates.sh` | dnf check-update count for waybar |
 | `run-update.sh` | `sudo dnf upgrade` runner with hold-open prompt |
