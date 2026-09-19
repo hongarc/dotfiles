@@ -20,8 +20,6 @@ for f in options path completion plugins functions keys tools aliases doctor; do
   [[ -r "$ZSH_CONFIG/$f.zsh" ]] && source "$ZSH_CONFIG/$f.zsh"
 done
 
-# Kiro shell integration (only when Kiro launched this shell)
-[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
 # mise version manager activation (added 2026-08-26)
 eval "$(mise activate zsh)"
