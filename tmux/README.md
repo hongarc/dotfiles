@@ -29,7 +29,9 @@ git submodule update --init --recursive
 stow tmux
 ```
 
-**Requires tmux ≥ 3.3.** This config uses `allow-passthrough` (3.3), `%if`/`%hidden` format
+**Requires tmux ≥ 3.4.** This config uses the `sync` terminal feature for DEC mode
+2026 synchronized updates and the `hyperlinks` feature for OSC 8 clickable links
+(both 3.4), `allow-passthrough` (3.3), `%if`/`%hidden` format
 blocks and Catppuccin (3.0), and `focus-events`/`automatic-rename-format` (1.9). On old distros
 (Amazon Linux 2 ships **tmux 1.8**) the package manager's tmux is too old — build from source:
 
