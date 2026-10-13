@@ -91,7 +91,7 @@ dotfiles/
   - `theme.conf` — Catppuccin (frappe) + status bar
   - `keys.conf` — all bindings (splits, pane nav, resize, window switch, reload, copy-mode)
   - `plugins.conf` — plugin env vars + `run` loaders
-- Plugins: catppuccin, tmux-cpu, tmux-battery, tmux-fzf, tmux-agent-sidebar
+- Plugins: catppuccin, tmux-cpu, tmux-fzf, tmux-agent-sidebar
 - Status bar at top: session (left), application + cpu (right)
 - Prefix: `Ctrl-m`
 - **Colemak keyboard layout** bindings: hnei instead of hjkl

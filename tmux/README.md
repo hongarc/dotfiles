@@ -15,7 +15,6 @@ tmux/
     └── plugins/               # git submodules
         ├── catppuccin/tmux
         ├── tmux-plugins/tmux-cpu
-        ├── tmux-plugins/tmux-battery
         ├── tmux-fzf
         └── hiroppy/tmux-agent-sidebar
 ```
@@ -92,7 +91,6 @@ Battery module is wired but commented; uncomment in `theme.conf` to enable.
 Loaded from `plugins.conf`:
 - [catppuccin/tmux](https://github.com/catppuccin/tmux)
 - [tmux-plugins/tmux-cpu](https://github.com/tmux-plugins/tmux-cpu)
-- [tmux-plugins/tmux-battery](https://github.com/tmux-plugins/tmux-battery)
 - [sainnhe/tmux-fzf](https://github.com/sainnhe/tmux-fzf)
 - [hiroppy/tmux-agent-sidebar](https://github.com/hiroppy/tmux-agent-sidebar)
 
