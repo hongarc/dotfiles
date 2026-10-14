@@ -227,6 +227,12 @@ automatically-unhide-macos-hidden-apps = false
     if.app-id = 'com.apple.TextEdit'
     run = 'layout floating'
 
+# Preview opens images and PDFs for a quick look, one window per file, so float
+# every window instead of tiling a stack of them.
+[[on-window-detected]]
+    if.app-id = 'com.apple.Preview'
+    run = 'layout floating'
+
 # Single-window utilities and overlays. Each of these opens one small window that
 # is read, dismissed, and never arranged next to anything, so tiling them only
 # costs half the workspace. KeyCastr and Stickies are the strongest cases: both
