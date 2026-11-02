@@ -24,7 +24,6 @@ brew "modem-dev/tap/hunk"   # review-first terminal diff viewer
 
 # --- Terminal multiplexer ---
 brew "tmux"
-brew "terminal-notifier"  # clickable notifications for the Claude tmux hooks
 
 # --- Editor ---
 brew "neovim"

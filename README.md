@@ -66,3 +66,55 @@ stow -nRt ~ zsh
 - **Tmux prefix:** `Ctrl-m`
 - **FZF completion trigger:** `//`
 - **Plugin manager:** Antidote (zsh), LazyVim/Lazy.nvim (neovim)
+
+## Claude notifications in Ghostty
+
+The Claude hook sends Ghostty a project name and a plain-text excerpt of the
+final response (up to 240 characters). Permission and MCP input requests show
+their request text. API failures show error details and light the tmux waiting
+indicator. Idle reminders and informational events are ignored.
+
+Requires `jq`, Ghostty desktop notification permission, and a Claude Code
+version supporting the hook output field `terminalSequence` (tested configuration:
+2.1.314). In tmux, `allow-passthrough on` must be enabled. No `terminal-notifier`
+installation is needed. The hook strips terminal controls from message text.
+
+After stowing `claude`, merge these entries into `~/.claude/settings.json`.
+Keep any existing hooks in each array. This machine-local file is not tracked.
+
+```json
+{
+  "preferredNotifChannel": "notifications_disabled",
+  "hooks": {
+    "Stop": [{
+      "hooks": [{
+        "type": "command",
+        "command": "bash ~/.claude/hooks/tmux-notify.sh done",
+        "timeout": 5
+      }]
+    }],
+    "StopFailure": [{
+      "hooks": [{
+        "type": "command",
+        "command": "bash ~/.claude/hooks/tmux-notify.sh fail",
+        "timeout": 5
+      }]
+    }],
+    "Notification": [{
+      "hooks": [{
+        "type": "command",
+        "command": "bash ~/.claude/hooks/tmux-notify.sh wait",
+        "timeout": 5
+      }]
+    }]
+  }
+}
+```
+
+`notifications_disabled` disables only the built-in generic banners. Hooks still
+run and send custom notifications through Ghostty using OSC 777. Keep the tmux
+sidebar's notifications disabled to avoid duplicates, then restart Claude.
+The hooks work with and without tmux, but Claude ignores `terminalSequence` in
+non-interactive `claude -p` sessions. Excerpts may contain project or error details;
+hide notification previews in macOS settings if these are sensitive. Clicking a
+notification is handled by Ghostty and does not select a specific tmux pane.
