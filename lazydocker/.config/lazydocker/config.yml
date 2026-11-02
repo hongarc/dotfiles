@@ -12,10 +12,5 @@ gui:
     selectedRangeBgColor:
       - '#51576d' # Surface1
 
-# Colemak navigation (mirrors lazygit) — *-alt keys keep hjkl defaults intact
-keybinding:
-  universal:
-    prevItem-alt: 'e'   # up
-    nextItem-alt: 'n'   # down
-    prevBlock-alt: 'h'  # left
-    nextBlock-alt: 'i'  # right
+# LazyDocker 0.25 has hard-coded keybindings, unlike LazyGit.
+# Use arrow keys and Tab; e is an action, not Colemak up.

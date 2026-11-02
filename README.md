@@ -22,8 +22,10 @@ dotfiles/
 └── stow-all.sh   # Apply all packages at once
 ```
 
-`stow-all.sh` auto-discovers every top-level directory as a package, so a new
-one only needs to exist to be linked.
+`stow-all.sh` uses an explicit package list, with AeroSpace on macOS and Hyprland
+on Linux. Add new packages to that list. Scratch directories are not deployed.
+The script works from any working directory; `--dry-run` previews links without
+updating submodules or creating the sidebar launcher.
 
 ## Fresh machine bootstrap
 
@@ -48,6 +50,9 @@ brew bundle --file=Brewfile
 # Apply all packages (idempotent)
 ./stow-all.sh
 
+# Preview all packages without changing home directory
+./stow-all.sh --dry-run
+
 # Apply or re-apply a single package
 stow -Rt ~ zsh
 
@@ -66,6 +71,22 @@ stow -nRt ~ zsh
 - **Tmux prefix:** `Ctrl-m`
 - **FZF completion trigger:** `//`
 - **Plugin manager:** Antidote (zsh), LazyVim/Lazy.nvim (neovim)
+
+### Git and Docker navigation
+
+LazyGit uses `h/n/e/i` for left/down/up/right. `F3` repeats a search forward and
+`F2` repeats it backward. `Ctrl+n` moves a commit down; `Ctrl+e` moves it up
+(Alt+Down/Up also work). `j` opens interactive rebase in Commits or initializes
+a submodule in Submodules. These actions can change Git state.
+
+Menus and scrolling keep LazyGit's defaults: `W` for diff, `Ctrl+s` for filtering,
+`PgUp/PgDown` or `Ctrl+u/Ctrl+d` for scrolling. `I` ignores a file, `s` stashes all
+changes, and `S` opens stash options. `Z` redoes an undo; `Ctrl+r` opens recent
+repositories. `C` copies a commit for cherry-picking in Commits.
+
+LazyDocker 0.25 does not support custom navigation bindings. Use arrows and Tab.
+Its `e` key edits project configuration or toggles stopped containers, depending
+on the focused panel.
 
 ## Claude notifications in Ghostty
 
@@ -115,6 +136,12 @@ Keep any existing hooks in each array. This machine-local file is not tracked.
 run and send custom notifications through Ghostty using OSC 777. Keep the tmux
 sidebar's notifications disabled to avoid duplicates, then restart Claude.
 The hooks work with and without tmux, but Claude ignores `terminalSequence` in
-non-interactive `claude -p` sessions. Excerpts may contain project or error details;
+non-interactive `claude -p` sessions. In this repository's LazyVim configuration
+(`nv`), the managed Claude terminal forwards OSC 777 notifications to Ghostty,
+including through outer tmux. Other embedded terminals do not forward them.
+Restart Neovim after updating the configuration. This does not configure the
+separate Boson editor launched by `v`.
+
+Excerpts may contain project or error details;
 hide notification previews in macOS settings if these are sensitive. Clicking a
 notification is handled by Ghostty and does not select a specific tmux pane.

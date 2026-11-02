@@ -7,11 +7,8 @@
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 
--- Handle OSC 52 clipboard writes from :terminal apps (e.g. Claude running in a
--- floating terminal). Neovim 0.12 ships TermRequest handlers for OSC 10/11/133
--- but NOT 52, so a child program's clipboard-copy escape would otherwise be
--- dropped (plain) or printed as literal `52;c;<base64>` text (tmux-wrapped).
--- Decode it and push it into the system clipboard via the configured provider.
+-- Neovim 0.12 handles OSC 52 natively. Keep the fallback for older versions
+-- that expose clipboard requests through TermRequest.
 vim.api.nvim_create_autocmd("TermRequest", {
   group = vim.api.nvim_create_augroup("osc52_terminal_clipboard", { clear = true }),
   desc = "Route OSC 52 clipboard writes from :terminal to the system clipboard",
@@ -25,5 +22,31 @@ vim.api.nvim_create_autocmd("TermRequest", {
       vim.fn.setreg("+", decoded)
       vim.fn.setreg("*", decoded)
     end
+  end,
+})
+
+-- Embedded terminals consume notifications instead of passing them to Ghostty.
+-- Forward only OSC 777 notifications from the managed Claude terminal.
+vim.api.nvim_create_autocmd("TermRequest", {
+  group = vim.api.nvim_create_augroup("claude_terminal_notifications", { clear = true }),
+  desc = "Forward Claude notifications to the outer terminal",
+  callback = function(ev)
+    local terminal = package.loaded["claudecode.terminal"]
+    if not terminal or terminal.get_active_terminal_bufnr() ~= ev.buf then
+      return
+    end
+    local title, body = ev.data.sequence:match("^\027]777;notify;([^;]+);(.*)$")
+    if not title then
+      return
+    end
+    -- Render control characters as visible text, never as outer-terminal commands.
+    title = vim.fn.strcharpart(vim.fn.strtrans(title), 0, 160)
+    body = vim.fn.strcharpart(vim.fn.strtrans(body):gsub(";", " "), 0, 240)
+    local sequence = "\027]777;notify;" .. title .. ";" .. body .. "\007"
+    if vim.env.TMUX and vim.env.TMUX ~= "" then
+      sequence = "\027Ptmux;" .. sequence:gsub("\027", "\027\027") .. "\027\\"
+    end
+    io.stdout:write(sequence)
+    io.stdout:flush()
   end,
 })

@@ -6,8 +6,8 @@ return {
     -- tmux passthrough (\ePtmux;…). But its real parent is this nvim :terminal,
     -- which doesn't speak that wrapper — so the payload leaks as literal
     -- `52;c;<base64>` text instead of copying. Blank out $TMUX/$TMUX_PANE for
-    -- the Claude process so it emits PLAIN OSC 52, which the TermRequest handler
-    -- in config/autocmds.lua decodes into the system clipboard.
+    -- the Claude process so it emits PLAIN OSC 52 for Neovim's clipboard provider.
+    -- config/autocmds.lua forwards its plain OSC 777 notifications to Ghostty.
     env = {
       TMUX = "",
       TMUX_PANE = "",
