@@ -158,3 +158,25 @@ sudo-command-line() {
   fi
   (( CURSOR < 0 )) && CURSOR=0
 }
+
+# cme — Claude Code on a second account; `claude` keeps the main one. A separate config dir gives a separate login (its own Keychain entry
+# and .claude.json), while the setup is shared: each entry below is a symlink
+# into ~/.claude, so agents, skills, settings, memory and history are the same.
+# Login, org policy, caches and runtime state stay per account.
+cme() {
+  local main="$HOME/.claude" dir="$HOME/.claude-personal" name
+  mkdir -p "$dir"
+  for name in CLAUDE.md settings.json settings.local.json rules agents \
+              agent-memory agents-memory commands skills hooks scripts plugins \
+              output-styles themes reference plans projects history.jsonl \
+              statusline.sh ak-engineer-statusline.cjs; do
+    [[ -e "$main/$name" && ! -e "$dir/$name" && ! -L "$dir/$name" ]] &&
+      ln -s "$main/$name" "$dir/$name"
+  done
+  # Claude Code names the Keychain item "Claude Code-credentials-<first 8 hex of
+  # sha256(dir)>" when the config dir is not the default; pinning the
+  # secure-storage dir too means a stray inherited value cannot point the
+  # personal login at the work account's item.
+  CLAUDE_CONFIG_DIR="$dir" CLAUDE_SECURESTORAGE_CONFIG_DIR="$dir" \
+    command claude "$@"
+}
