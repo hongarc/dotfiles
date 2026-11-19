@@ -55,3 +55,7 @@ precmd_functions+=(_block_cursor)
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_USE_ASYNC=1
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+
+# Claude Code's Bash tool runs zsh; make it split unquoted variables on spaces like bash does.
+# Only active inside Claude Code (CLAUDECODE is set there), so interactive shells are unchanged.
+[[ -n $CLAUDECODE ]] && setopt SH_WORD_SPLIT
