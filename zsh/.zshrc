@@ -1,3 +1,8 @@
+# ---- starchip instant prompt: must stay first (see tools.zsh) ----
+# Skipped where fastfetch draws its banner (Ghostty outside nvim and arcade), and with STARCHIP=0.
+[[ $TERM_PROGRAM == ghostty && -z $NVIM && -z $ARCADE_PANE ]] && STARCHIP_INSTANT=0
+[[ ${STARCHIP:-1} == 1 && -r ${XDG_CACHE_HOME:-$HOME/.cache}/starchip/instant.zsh ]] && source ${XDG_CACHE_HOME:-$HOME/.cache}/starchip/instant.zsh
+
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 ZSH_CONFIG="$XDG_CONFIG_HOME/zsh"
 

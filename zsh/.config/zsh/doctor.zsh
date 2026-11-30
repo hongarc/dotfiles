@@ -17,6 +17,7 @@ dotdoctor() {
 
   local -a tools=(
     # --- core: prompt, navigation, fuzzy, listing (zsh config uses these directly) ---
+    "starchip:core:hong4rc/tap/starchip:cargo install --git https://github.com/hong4rc/starchip"
     "starship:core:starship:curl -sS https://starship.rs/install.sh | sh -s -- -b ~/.local/bin -y"
     "zoxide:core:zoxide:curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh"
     "fzf:core:fzf:git clone --depth 1 https://github.com/junegunn/fzf ~/.fzf && ~/.fzf/install --all"

@@ -1,0 +1,34 @@
+# starchip config. Every line is optional: delete what you do not change.
+# See all themes with `starchip themes`; try one with `starchip preview --theme neon`.
+theme = "frappe-powerline"
+
+# style = "powerline"   # powerline | arrow | rounded | slanted | plain
+# icons = "nerd"        # nerd | unicode | ascii (unicode and ascii need no Nerd Font)
+# two_lines = false     # the prompt character on a line of its own
+# blank_line = true     # an empty line before each prompt
+transient = false      # keep the full prompt line of every command in the scrollback
+# instant = true        # the prompt shows while ~/.zshrc is still loading
+
+# The blocks of the prompt, left to right. A block is one colored chunk.
+# Blocks: user, directory, git, languages, docker, time, status, duration, jobs,
+# or the name of any segment on its own (for example "git_branch").
+# left = ["user", "directory", "git", "languages", "docker", "time"]
+# right = ["status", "duration"]
+
+# Change a color everywhere it is used.
+# [colors]
+# git = "#e58d5d"
+
+# What a block holds and its colors.
+# [blocks.git]
+# segments = ["git_branch", "git_status"]
+# color = "git"          # background: a name from [colors] or "#rrggbb"
+# text = "text"          # text color
+
+# Options of one segment.
+# [directory]
+# truncate = 3
+# [git_status]
+# show_counts = true
+# [time]
+# format = " ♥ $time "

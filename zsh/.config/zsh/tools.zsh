@@ -152,10 +152,15 @@ fgl() {
   printf '%s' "$hash" | pbcopy 2>/dev/null && print "Copied: $hash"
 }
 
-# ===== STARSHIP PROMPT (must be LAST — its precmd hook should run after everything) =====
-eval_init starship init zsh
+# ===== PROMPT (must be LAST — its precmd hook should run after everything) =====
+# starchip (github.com/hong4rc/starchip); start a shell with STARCHIP=0 to get starship back.
+if [[ ${STARCHIP:-1} == 1 ]] && (( $+commands[starchip] )); then
+  eval_init starchip init zsh
+else
+  eval_init starship init zsh
+fi
 
 # ===== FASTFETCH (Ghostty welcome banner) =====
-if [ "$TERM_PROGRAM" = "ghostty" ] && [ -z "$NVIM" ]; then
+if [ "$TERM_PROGRAM" = "ghostty" ] && [ -z "$NVIM" ] && [ -z "$ARCADE_PANE" ]; then
   run_if_exists fastfetch --config hypr
 fi
